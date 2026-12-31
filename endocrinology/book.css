@@ -1,0 +1,28 @@
+/* תוספות של ספר האנדוקרינולוגיה */
+:root{--u1:#c4b8ee;--u2:#f8a897;--u3:#f7cf62;--u4:#b5da7c;--u5:#8fd6c8}
+.u1{--c:var(--u1)}.u2{--c:var(--u2)}.u3{--c:var(--u3)}.u4{--c:var(--u4)}.u5{--c:var(--u5)}
+.dp{font-family:Secular,Assistant,sans-serif;font-size:16px;color:var(--soft);margin:18px 0 4px}
+.dc summary{font-size:17px;line-height:1.3}
+.ph{margin:1.6em 0 .7em}.toc{margin-top:0}
+.row{min-height:112px}.row b{font-size:23px}.row img{max-width:112px}
+.hd img{max-height:200px;object-fit:contain;object-position:50% 100%}
+.note{border:2px solid var(--line);border-inline-start:6px solid var(--c);border-radius:0;padding:14px 18px 4px;margin:22px 0}
+.note h4{font-size:1.15em;margin:0 0 .4em;color:var(--head)}
+.sf{margin:.8em 0 .2em}
+.nb{display:inline-block;border:2px solid var(--ink);border-radius:10px;padding:11px 18px;text-decoration:none;font-weight:700;margin:4px 0 20px}
+.flt{display:block}.fr{display:flex;flex-wrap:wrap;gap:8px}.fr.sub{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.set{border-inline-start:8px solid var(--c);padding-inline-start:12px;margin:2em 0 .6em}
+.bych :is(.u1,.u2,.u3,.u4,.u5){display:none}
+.causes .dhd{background:var(--tint);padding-inline:12px}
+.lst .l2{margin-inline-start:2.7em}
+.cmpr small{background:var(--tint);border:1px solid #aab4bf}.cmpr div:last-child small{background:var(--tint)}
+.ex a:only-child{grid-column:1/-1}
+@media (max-width:699px){.c3 .cmpr,.c4 .cmpr{grid-template-columns:1fr}}
+@media (min-width:700px){.c3 .cmpr,.c3 .cmph{grid-template-columns:7em repeat(3,1fr)}.c4 .cmpr,.c4 .cmph{grid-template-columns:5.6em repeat(4,1fr);gap:10px;font-size:.92em}.c1 .cmpr,.c1 .cmph{grid-template-columns:9em 1fr}
+ .cover .cv{aspect-ratio:auto}}
+.cv{object-position:50% 100%}
+h1{overflow-wrap:normal}
+@media (max-width:699px){.hd h1{font-size:clamp(25px,7.6vw,38px)}.lw .hd h1{font-size:clamp(21px,6.5vw,34px)}.index .ct h1{font-size:clamp(40px,13.4vw,84px)}}
+@media (min-width:700px){.index .ct h1{font-size:46px}}
+.nw>.gl{white-space:normal}
+.bych .intro,.bych .pituitary,.bych .prolactin,.bych .adh,.bych .growth-hormone,.bych .acromegaly,.bych .ghd-laron{--c:var(--u1)}.bych .thyroid,.bych .graves,.bych .hashimoto,.bych .thyroid-summary{--c:var(--u2)}.bych .adrenal,.bych .cushing,.bych .addison{--c:var(--u3)}.bych .calcium,.bych .hyperparathyroidism,.bych .hypoparathyroidism,.bych .calcium-summary{--c:var(--u4)}.bych .sugar,.bych .type-1,.bych .type-2,.bych .gestational,.bych .sugar-summary{--c:var(--u5)}
