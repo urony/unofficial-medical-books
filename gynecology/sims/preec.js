@@ -1,0 +1,23 @@
+(()=>{
+const BP=[[105,65],[118,76],[128,82],[136,86],[142,92],[150,96],[158,104],[162,112],[170,116]];
+const D={n:'לחץ דם תקין בהיריון',c:'יתר לחץ דם כרוני',g:'יתר לחץ דם היריוני',p:'רעלת היריון',s:'רעלת היריון חמורה'};
+const dx=(w,b,u)=>{const hi=b[0]>=140||b[1]>=90,sv=b[0]>=160||b[1]>=110;return !hi?'n':w<20?'c':u?(sv?'s':'p'):'g';};
+function scene(s){s.draw(`<svg viewBox="0 0 390 342">${s.img('woman.webp',4,2,112,262)}
+ <path d="M108 176C140 200 130 150 158 120" fill="none" stroke="#18212c" stroke-width="5"/>
+ <rect x="150" y="10" width="138" height="152" rx="16" fill="#eef1f4" stroke="#18212c" stroke-width="3"/><rect x="162" y="22" width="114" height="104" rx="8" fill="#23313c"/><text id="sy" x="219" y="68" font-size="42" text-anchor="middle" style="fill:#fff">120</text><text id="di" x="219" y="112" font-size="42" text-anchor="middle" style="fill:#fff">80</text>${s.T(219,152,'מ"מ כספית',15)}
+ <g><path d="M308 58h66l-7 78h-52z" fill="#fff" stroke="#18212c" stroke-width="3"/><path d="M311 82h60l-5 52h-50z" fill="#f5d95a"/><rect x="334" y="20" width="14" height="100" rx="3" fill="#fff" stroke="#18212c" stroke-width="2"/><rect id="pad" x="335.5" y="92" width="11" height="22" fill="#f1ee9a"/>${s.T(341,160,'חלבון בשתן',15)}<text id="ur" x="341" y="180" font-size="17" text-anchor="middle" direction="rtl">אין</text></g>
+ <g id="res"></g>
+ <path d="M30 296H366" stroke="#18212c" stroke-width="3"/><rect x="30" y="288" width="168" height="16" fill="#cfe3ea" stroke="#18212c" stroke-width="2"/><rect x="198" y="288" width="168" height="16" fill="#f8cdbf" stroke="#18212c" stroke-width="2"/>${[0,10,20,30,40].map(w=>s.T(30+w*8.4,326,w,16)).join('')}<path id="wk" d="M0 -14l-10 -14h20z" fill="#18212c" transform="translate(30 300)"/>${s.T(255,264,'שבוע ההיריון',16)}</svg>`);
+ return(w,b,u)=>{s.$('#sy').textContent=b[0];s.$('#di').textContent=b[1];s.$('#pad').setAttribute('fill',u?'#3f9c74':'#f1ee9a');s.$('#ur').textContent=u?'יש':'אין';s.$('#wk').setAttribute('transform',`translate(${30+w*8.4} 302)`);const hi=b[0]>=140||b[1]>=90;s.$('#sy').style.fill=s.$('#di').style.fill=hi?'#ffd166':'#fff';};}
+const tag=(s,k)=>{const f={n:'#d8f0dd',c:'#fff0c2',g:'#fff0c2',p:'#fde4df',s:'#fde4df'}[k];s.$('#res').innerHTML=`<rect x="128" y="196" width="254" height="44" rx="12" fill="${f}" stroke="#18212c" stroke-width="2"/><text x="255" y="225" font-size="20" text-anchor="middle" direction="rtl">${D[k]}</text>`;};
+const WHY={n:'לחץ הדם מתחת ל-140/90 ואין חלבון בשתן.',c:'לחץ הדם גבוה כבר לפני שבוע 20, ולכן הוא היה קיים לפני ההיריון או בתחילתו.',g:'לחץ הדם עלה אחרי שבוע 20, ואין חלבון בשתן. נדרש מעקב צמוד, כי המצב עלול להתפתח לרעלת.',p:'לחץ דם של 140/90 ומעלה אחרי שבוע 20, יחד עם חלבון בשתן: הנזק לכלי הדם הגיע גם לכליות.',s:'לחץ דם של 160/110 ומעלה עם חלבון בשתן הוא מצב חמור, שדורש טיפול דחוף.'};
+const quiz=(say,w,b,u,a,opt,x)=>({say,run(s){const f=scene(s);f(w,b,u);s.ask('',opt.map(k=>D[k]),opt.indexOf(a),WHY[a]+(x||''),()=>{tag(s,a);s.done(WHY[a]+(x||''));},{no:Object.fromEntries(opt.map((k,i)=>[i,{n:'הביטו במד לחץ הדם: האם הערכים מתחת ל-140/90?',c:'באיזה שבוע עלה לחץ הדם, לפני שבוע 20 או אחריו?',g:u?'שימו לב לבדיקת השתן.':'באיזה שבוע עלה לחץ הדם?',p:!u?'הביטו בבדיקת השתן: האם יש חלבון?':'השוו את לחץ הדם לסף של 160/110.',s:!u?'הביטו בבדיקת השתן: האם יש חלבון?':'השוו את לחץ הדם לסף של 160/110.'}[k]]))});}});
+Sim({tasks:[
+ {say:'שנו את השבוע, את לחץ הדם ואת החלבון בשתן, עד שתקבלו רעלת היריון.',run(s){const f=scene(s);let w=12,b=BP[1],u=false,ok=0;const go=()=>{f(w,b,u);const k=dx(w,b,u);tag(s,k);s.react(k==='n'?'ok':'warn',k==='n'&&u?'לחץ הדם תקין, אבל יש חלבון בשתן. גם ממצא כזה דורש בירור.':WHY[k]);if((k==='p'||k==='s')&&!ok){ok=1;s.foot('למשימה הבאה',()=>__sim.go(1));}};
+  s.slider('שבוע ההיריון',4,40,1,w,v=>'שבוע '+v,v=>{w=v;go();});s.slider('לחץ דם',0,8,1,1,v=>BP[v][0]+'/'+BP[v][1],v=>{b=BP[v];go();});s.toggle('חלבון בשתן',false,v=>{u=v;go();});go();}},
+ quiz('שבוע 32. קראו את המדידות. מה האבחנה?',32,[145,92],false,'g',['n','g','c','p']),
+ quiz('שבוע 10. מה האבחנה עכשיו?',10,[146,94],false,'c',['c','g','p','n']),
+ quiz('שבוע 30. שימו לב לבדיקת השתן. מה האבחנה?',30,[150,95],true,'p',['g','p','s','c']),
+ quiz('שבוע 34, עם כאבי ראש והפרעות ראייה. מה האבחנה?',34,[165,112],true,'s',['p','s','g','c'],' כאבי הראש והפרעות הראייה הם סימני אזהרה לפרכוסים (אקלמפסיה).')],
+ take:['<b>לפני שבוע 20</b>: יתר לחץ דם כרוני.','<b>אחרי שבוע 20, בלי חלבון בשתן</b>: יתר לחץ דם היריוני.','<b>אחרי שבוע 20, עם חלבון בשתן</b>: רעלת היריון.','<b>160/110 ומעלה</b>: רעלת חמורה. הטיפול היחיד שמרפא את הרעלת הוא לידה.'],note:'ההדמיה מפושטת. רופאים מאבחנים רעלת גם לפי בדיקות דם, תפקודי כבד וסימנים נוספים, ומודדים לחץ דם יותר מפעם אחת.'});
+})();
