@@ -1,0 +1,28 @@
+/* מכונת דיאליזה: חומר אחד בכל פעם. חלקיקים נעים באקראי משני צידי הקרום, ולכן ההפרש קובע את הכיוון */
+const NS='http://www.w3.org/2000/svg',X0=22,XM=390,X1=758,Y0=70,Y1=560;
+let ps=[],stop,cfg,press=false,tgt=0,inflow=0,spawn=0;
+const mk=(g,side,c,big)=>{const e=document.createElementNS(NS,big?'ellipse':'circle');if(big){e.setAttribute('rx',30);e.setAttribute('ry',22);}else e.setAttribute('r',12);e.setAttribute('fill',c);e.setAttribute('stroke','#18212c');e.setAttribute('stroke-width',3);g.append(e);return{e,side,big,x:side?XM+30+Math.random()*330:X0+30+Math.random()*320,y:Y0+20+Math.random()*(Y1-Y0-40),a:Math.random()*6.28};};
+function scene(s){s.draw(`<svg viewBox="0 0 780 640"><rect x="10" y="${Y0}" width="372" height="${Y1-Y0}" rx="16" fill="#fbdcd8"/><rect x="398" y="${Y0}" width="372" height="${Y1-Y0}" rx="16" fill="#d9ecfa"/><path d="M390,${Y0-6} V${Y1+6}" stroke="#18212c" stroke-width="10" stroke-dasharray="20 15"/><g id="p"></g>
+ ${s.T(196,46,'הדם',38)}${s.T(584,46,'נוזל הדיאליזה',38)}${s.T(390,612,'קרום עם נקבים',32)}${N.arrow(120,622,120,574,'#a3170c',8)}${N.arrow(660,574,660,622,'#1463c4',8)}</svg>`);}
+function fill(s,n,m){const g=s.$('#p');g.innerHTML='';ps=[];for(let i=0;i<5;i++){const b=mk(g,0,'#c23327',1);b.y=110+i*95;ps.push(b);}for(let i=0;i<n;i++)ps.push(mk(g,0,cfg.c));for(let i=0;i<m;i++)ps.push(mk(g,1,cfg.c));inflow=m;}
+const cnt=()=>ps.filter(p=>!p.side&&!p.big).length;
+const lab=n=>n>cfg.n*1.4?'גבוה':n<cfg.n*.6?'נמוך':'תקין';
+function meter(s,v){s.meters([{name:cfg.name+' בדם',v,max:cfg.max,mark:cfg.n,color:lab(v)==='תקין'?'#1f7a45':'#c23327',text:lab(v)}]);}
+function go(s,live,ms,done){stop&&stop();let T=0,av=cnt();const g=s.$('#p');
+ stop=s.frame(d=>{T+=d*1000;ps.forEach(p=>{p.a+=(Math.random()-.5)*9*d*4;const sp=p.big?30:250;let nx=p.x+Math.cos(p.a)*sp*d,ny=p.y+Math.sin(p.a)*sp*d+(live?(p.side?1:-1)*(p.big?60:46)*d:0);const lo=p.side?XM+20:X0+16,hi=p.side?X1-14:XM-(p.big?42:20);
+  if((p.side?nx<lo:nx>hi)&&!p.big&&live&&(cfg.water?(press?!p.side:false):p.side?cnt()<tgt+2:cnt()>tgt-2)){p.side=1-p.side;nx=p.side?XM+24:XM-24;p.a=(p.side?0:Math.PI)+(Math.random()-.5)*2;}
+  else if(nx<lo||nx>hi){p.a=Math.PI-p.a;nx=Math.max(lo,Math.min(hi,nx));}
+  if(ny<Y0+16){if(live&&!p.side)ny=Y1-18;else{ny=Y0+16;p.a=-p.a;}}else if(ny>Y1-16){if(live&&p.side&&!cfg.water){p.out=1;}else{ny=Y1-16;p.a=-p.a;}}p.x=nx;p.y=ny;});
+  if(live&&!cfg.water){ps=ps.filter(p=>{if(p.out)p.e.remove();return !p.out;});spawn+=inflow*d*46/(Y1-Y0)*1.15;while(spawn>1){spawn--;const q=mk(g,1,cfg.c);q.y=Y0+20;ps.push(q);}}
+  if(cfg.water&&press&&live&&cnt()<=cfg.n)press=false;
+  ps.forEach(p=>{p.e.setAttribute('cx',p.x);p.e.setAttribute('cy',p.y);});
+  av+=(cnt()-av)*Math.min(1,d*3);meter(s,live?av:cnt());if(live&&T>ms&&(cfg.water||T>14000||Math.abs(av-tgt)<2.4)){live=false;done&&done();}});}
+/* שם, צבע, תקין, התחלה בדם, מקסימום, שאלה, אפשרויות [טקסט, כמות בנוזל, הסבר], נכון */
+const Q=[{name:'אוריאה',c:'#8a7f76',n:6,b:24,max:32,t:[6,24,30],q:'בדם יש הרבה אוריאה, ורוצים להוציא אותה. כמה אוריאה שמים בנוזל?',o:[['בלי אוריאה',0,'האוריאה עברה מהריכוז הגבוה שבדם אל הנוזל, שבו אין אוריאה. זו דיפוזיה.'],['כמו בדם של המטופל',24,'הריכוז שווה משני הצדדים, ולכן כמות האוריאה בדם כמעט לא השתנתה.'],['יותר מאשר בדם',34,'אוריאה נכנסה מהנוזל אל הדם. זה ההפך ממה שרצינו.']],r:0},
+{name:'אשלגן',c:'#9b59d0',n:10,b:17,max:26,t:[3,10,23],q:'האשלגן בדם גבוה. רוצים להוריד אותו לערך תקין, ולא מתחת לזה. מה שמים בנוזל?',o:[['בלי אשלגן בכלל',0,'האשלגן ירד מהר מדי, ומתחת לתקין. ירידה חדה מסכנת את קצב הלב.'],['מעט אשלגן',7,'האשלגן יורד בהדרגה ועוצר בתחום התקין. לכן משאירים מעט אשלגן בנוזל.'],['הרבה אשלגן',24,'האשלגן בדם רק עלה. זה מסוכן ללב.']],r:1},
+{name:'ביקרבונט',c:'#2aa7c9',n:12,b:5,max:26,t:[1,5,13],q:'הדם חומצי, כי חסר בו ביקרבונט. מה שמים בנוזל?',o:[['בלי ביקרבונט',0,'גם מעט הביקרבונט שהיה בדם יצא. הדם נעשה חומצי יותר.'],['כמו בדם של המטופל',5,'אין הפרש ריכוזים, ולכן החוסר נשאר.'],['יותר מאשר בדם',14,'הביקרבונט נכנס מהנוזל אל הדם, והחומציות ירדה. דיפוזיה פועלת גם פנימה.']],r:2},
+{name:'גלוקוז',c:'#f0b429',n:12,b:12,max:28,t:[3,12,25],q:'הגלוקוז בדם תקין, ורוצים לשמור עליו. מה שמים בנוזל?',o:[['בלי גלוקוז',0,'הגלוקוז יצא מהדם אל הנוזל. המטופל עלול להגיע להיפוגליקמיה.'],['כמו בדם תקין',12,'הריכוז שווה משני הצדדים, ולכן הכמות בדם נשמרת. כך שומרים גם על הנתרן.'],['הרבה יותר מבדם',28,'גלוקוז נכנס אל הדם, ורמת הסוכר עלתה.']],r:1},
+{name:'מים',c:'#2f8fd8',water:1,n:14,b:26,max:28,q:'למטופל יש בצקות. איך מוציאים מהדם מים עודפים?',o:[['מחכים, והמים ייצאו לבד',20,'המים לא יוצאים לבד. צריך כוח שידחף אותם.'],['מעלים את הלחץ בצד הדם',20,'הלחץ דוחף מים דרך הקרום. זו אולטרה-פילטרציה, והבצקות קטנות.'],['מוסיפים מים לנוזל',34,'הוספת מים לנוזל לא מוציאה מים מהדם. צריך לדחוף אותם החוצה.']],r:1}];
+Sim({take:['חומר עובר בדיפוזיה מהריכוז הגבוה אל הנמוך. ההרכב של הנוזל קובע מה יוצא מהדם ומה נכנס אליו.','מים מוציאים בעזרת לחץ.','תאי דם וחלבונים גדולים מדי, ולא עוברים את הקרום.'],note:'מודל להמחשה. העיגולים האדומים הגדולים הם תאי דם אדומים.',init(s){s.size(46);},
+tasks:Q.map((q,k)=>({say:q.q,run(s){cfg=q;press=false;scene(s);fill(s,q.b,0);meter(s,q.b);go(s,false);if(!k)s.react('info','החצים מראים לאן הדם והנוזל זורמים. בחרו, ותראו מה קורה.');
+ let ok=false;const bs=s.row(q.o.map(([t,m,why],i)=>[t,b=>{if(ok)return;bs.forEach(x=>x.classList.remove('on'));b.classList.add('on');fill(s,q.b,m);tgt=q.t?q.t[i]:0;press=!!q.water&&i===q.r;s.react('info','המכונה עובדת...');go(s,true,6200,()=>{b.classList.remove('on');if(i===q.r){ok=true;b.classList.add('right');bs.forEach(x=>x.disabled=true);s.done(why);}else{b.classList.add('wrong');b.disabled=true;s.react('no',why);}});}]),1);bs.forEach((b,i)=>b.dataset.i=i);}}))});

@@ -1,0 +1,10 @@
+/* צבעי הפרקים של אנטומיה ופיזיולוגיה, ותוספות של הספר הזה */
+.anat{--c:#f3b6d0}.urine{--c:#dbe07c}.fluids{--c:#a9c7f0}.gfr{--c:#8fd6c8}.roles{--c:#ecc39c}
+.tg{margin:26px 20px 10px;grid-column:1/-1;font-size:1.35em}.toc .tg{border:0;padding:0}.toc .tg:first-child{margin-top:0}
+.dp{margin:18px 0 6px;color:var(--soft);font-size:16px;font-weight:700}
+h3.part{font-size:1.35em;margin:1.4em 0 .6em}
+.grp:not(:has(.q:not([hidden]))){display:none}
+.ext a{display:block;border:2px solid var(--ink);border-radius:10px;padding:11px 16px;text-decoration:none;font-weight:700}.ext small{display:block;font-weight:400;font-size:16px}
+.about{border:2px solid var(--line);border-radius:12px;padding:0 18px;margin:0 0 18px}.about summary{padding:14px 0;cursor:pointer;font-size:1.15em;color:var(--head)}
+.q .fig{margin-inline:0}
+@media (min-width:700px){.tg{margin-inline:0}}

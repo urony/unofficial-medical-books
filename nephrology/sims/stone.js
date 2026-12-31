@@ -1,0 +1,30 @@
+/* מסעה של אבן: האבן, רוחב המעבר, והחסימה. שמות התחנות והרוחב מהמעבדה המקורית */
+const ST=[['גביע הכליה',12,[588,300],12,9],['אגן הכליה',20,[532,322],20,14],['המוצא הצר של האגן',4,[484,384],20,6],['אמצע השופכן',6,[508,545],6,6],['מעל כלי הדם של האגן',4,[534,690],6,6],['הכניסה לשלפוחית',3,[477,858],6,27],['שלפוחית השתן',50,[391,925],27,27]];
+let pos,sz,inf,drops=[];
+const stt=()=>{const L=ST[pos][1];return pos===6?0:sz>L?2:pos>1&&sz>L*.7?1:0;};
+const PX=14,CX=225,CY=410;
+function shape(){const [,L,,A0,B]=ST[pos],b=stt(),A=Math.max(A0,sz*1.05)*(b===2?1.35:b?1.12:1),l=Math.min(L,27);return{A:Math.min(A,28),l,B,b};}
+function draw(s,mv){const h=shape(),w=v=>v*PX/2,top=70,bot=690,[xx,yy]=mv||ST[pos][2],y=sz>h.l?CY-10-130*Math.min(1,(sz-h.l)/Math.max(.1,h.A/(h.b===2?1.35:1)-h.l)):CY;
+ const tube=`M${CX-w(h.A)},${top} L${CX-w(h.A)},${CY-140} C${CX-w(h.A)},${CY-70} ${CX-w(h.l)},${CY-70} ${CX-w(h.l)},${CY-10} L${CX-w(h.l)},${CY+20} C${CX-w(h.l)},${CY+90} ${CX-w(h.B)},${CY+60} ${CX-w(h.B)},${CY+140} L${CX-w(h.B)},${bot} L${CX+w(h.B)},${bot} L${CX+w(h.B)},${CY+140} C${CX+w(h.B)},${CY+60} ${CX+w(h.l)},${CY+90} ${CX+w(h.l)},${CY+20} L${CX+w(h.l)},${CY-10} C${CX+w(h.l)},${CY-70} ${CX+w(h.A)},${CY-70} ${CX+w(h.A)},${CY-140} L${CX+w(h.A)},${top}Z`;
+ const urine=inf&&h.b===2?'#c9cf5a':h.b===2?'#eebb3c':'#ffe69a',dil=h.b&&pos>1&&pos<6?`<path d="${N.UR}" fill="none" stroke="#eebb3c" stroke-width="${h.b===2?34:26}" stroke-linecap="round" pathLength="100" stroke-dasharray="${[0,0,12,42,68,99][pos]} 200"/><ellipse cx="545" cy="318" rx="${h.b===2?44:32}" ry="${h.b===2?66:44}" fill="#eebb3c" stroke="#a8730a" stroke-width="4"/>`:'';
+ s.draw(`<svg viewBox="0 0 780 724"><defs><clipPath id="tb"><path d="${tube}"/></clipPath></defs>
+ <rect x="8" y="${top}" width="440" height="${bot-top}" rx="26" fill="#f3b8aa"/>${pos===4?'<ellipse cx="60" cy="420" rx="70" ry="54" fill="#d83a34" stroke="#8d1712" stroke-width="5"/>'+s.T(66,430,'עורק',28,'fill="#fff" style="fill:#fff;stroke:#8d1712"'):''}
+ <path d="${tube}" fill="${pos===6?'#ffe69a':urine}" stroke="#b9731d" stroke-width="7"/>
+ ${h.b?`<rect x="${CX-200}" y="${y+4}" width="400" height="400" fill="#fff3cd" clip-path="url(#tb)" opacity="${h.b===2?.9:.5}"/><path d="${tube}" fill="none" stroke="#b9731d" stroke-width="7"/>`:''}
+ <g id="dr" clip-path="url(#tb)"></g>
+ ${h.b===2?[-1,1].map(d=>N.arrow(CX+d*w(h.A)*.52,y-sz*7-28,CX+d*w(h.A)*.52,y-sz*7-104,'#a3170c',11)).join('')+s.T(CX,Math.max(120,y-sz*7-125),'הלחץ עולה',32,'style="fill:#7a1d10"'):''}
+ ${inf&&h.b===2?[[-50,150],[40,130],[10,190],[-30,225]].map(([a,b])=>`<g transform="translate(${CX+a},${b+20}) rotate(${a*2})"><rect x="-19" y="-9" width="38" height="18" rx="9" fill="#5f9e2f" stroke="#24470c" stroke-width="4"/></g>`).join(''):''}
+ ${N.stone(CX,pos===6?600:y,sz*PX/2)}
+ ${pos<6&&pos>1?`<path d="M${CX+w(h.l)+10},${CY+5} h30 M${CX-w(h.l)-10},${CY+5} h-30" stroke="#18212c" stroke-width="5"/>`+s.T(CX+w(h.l)+108,CY+16,`${h.l} מ"מ`,30):''}
+ ${s.T(228,46,ST[pos][0],35)}
+ ${N.tract(470,8,.7,[330,170,772,1180],dil+`<circle cx="${xx}" cy="${yy}" r="46" fill="none" stroke="#18212c" stroke-width="7"/>`+N.stone(xx,yy,14+sz)+(h.b===2?(pos<=3?N.bolt(690,340,1.9):N.bolt(690,340,1.5)+N.bolt(610,960,1.9)):''))}
+ </svg>`);
+ const g=s.$('#dr');drops=[...Array(9)].map((_,i)=>({t:i/9,x:[-.4,.25,-.1,.42,-.3,.08,.35,-.2,.15][i],n:(()=>{const c=document.createElementNS('http://www.w3.org/2000/svg','circle');c.setAttribute('r',8);c.setAttribute('fill','#c98a12');g.append(c);return c;})()}));
+ s.stop();s.frame(d=>{const b=h.b;drops.forEach(p=>{p.t=(p.t+d*(b===2?.12:b?.16:.34))%1;let Y=top+p.t*(bot-top);const lim=y-sz*7-14;if(b===2)Y=top+p.t*(lim-top);const W=Y<CY-90?w(h.A):Y>CY+90?w(h.B):w(h.l),side=p.x<0?-1:1;let X=CX+p.x*W*1.5;if(b!==2&&pos!==6&&Math.abs(Y-y)<sz*7+10)X=CX+side*Math.min(w(h.l)-5,sz*7+7);p.n.setAttribute('cx',X);p.n.setAttribute('cy',Y);});});}
+function tell(s,pre=''){const b=stt();s.react(b===2?'warn':b?'info':'info',pre+(pos===6?'האבן בשלפוחית. מכאן היא יוצאת עם השתן.':b===2?`האבן (${sz} מ"מ) רחבה מהמעבר (${ST[pos][1]} מ"מ) וחוסמת אותו. ${pos<=3?'כאב חזק בגלים במותן.':'הכאב יורד מהמותן אל המפשעה.'}`:b?'חסימה חלקית: מעט שתן עובר, והלחץ מתחיל לעלות.':'השתן עובר לצד האבן. אין כאב, או כאב קל.'));}
+function slide(s,to,cb){const a=ST[pos][2],b=ST[to][2];pos=to;s.stop();const [ax,ay]=a,[bx,by]=b;s.move(500,p=>{},()=>{});draw(s);cb&&cb();}
+Sim({take:['הכאב והנזק באים מהחסימה, ולא מגודל האבן לבדו.','אבן קטנה בנקודה צרה חוסמת. אבן גדולה בתוך הכליה יכולה לשבת בשקט.','רוב האבנים עד 5 מ"מ יוצאות לבד. חסימה עם חום היא מצב חירום.'],note:'איור להמחשה, לא בקנה מידה. הרוחב של כל מעבר משתנה מאדם לאדם.',init(s){s.size(50);},
+tasks:[{say:'אבן של 4 מ"מ יושבת בכליה. לחצו "קדימה" והובילו אותה אל השלפוחית. איפה היא נתקעת?',run(s){pos=0;sz=4;inf=false;draw(s);tell(s);let was=false;
+  const [f,b]=s.row([['קדימה',()=>{if(pos<6){pos++;draw(s);const st=stt();if(st===2)was=true;tell(s,pos===6&&was?'התכווצויות השופכן דחפו אותה הלאה. ':'');b.disabled=false;if(pos===6){f.disabled=true;s.done('האבן נתקעה דווקא במעבר הצר ביותר, בכניסה לשלפוחית. התכווצויות השופכן דחפו אותה הלאה. רוב האבנים עד 5 מ"מ יוצאות לבד.');}}}],['אחורה',()=>{if(pos){pos--;draw(s);tell(s);f.disabled=false;b.disabled=!pos;}}]]);b.disabled=true;}},
+ {say:'עכשיו האבן גדולה, 9 מ"מ. מצאו מקום בדרכי השתן שבו היא יושבת בלי לחסום.',run(s){pos=3;sz=9;inf=false;draw(s);tell(s);const o=[0,2,3,4,5,1];const p=s.pick(o.map(i=>ST[i][0]),2,i=>{pos=o[i];draw(s);tell(s);if(pos<2){s.done('כאן יש מקום, והשתן עובר לצידה. אבן גדולה יכולה לשבת בכליה זמן רב בלי כאב, ומתגלה לפעמים במקרה.');}},2);}},
+ {say:'אבן של 6 מ"מ חוסמת את השופכן, ולמטופל יש חום של 39 מעלות. מה עושים קודם?',run(s){pos=5;sz=6;inf=true;draw(s);s.react('warn','מעל האבן כלוא שתן עם חיידקים, והוא לא מתנקז.');s.ask('',['ממתינים שהאבן תצא לבד','מנקזים את השתן בדחיפות, ונותנים אנטיביוטיקה','מרסקים את האבן מיד'],1,'שתן נגוע שלא מתנקז עלול לגרום לזיהום בדם. קודם מנקזים ונותנים אנטיביוטיקה. באבן מטפלים אחר כך.',()=>{inf=false;pos=5;const q=sz;sz=2;draw(s);sz=q;s.done();s.react('ok','נכון. שתן נגוע שלא מתנקז עלול לגרום לזיהום בדם. קודם מנקזים ונותנים אנטיביוטיקה, ובאבן מטפלים אחר כך.');});}}]});

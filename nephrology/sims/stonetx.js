@@ -1,0 +1,21 @@
+/* איזה טיפול: רואים את הטיפול פועל על האבן. המקרים מהמעבדה המקורית */
+const O=['שותים, משככים כאב ומחכים','מרסקים את האבן, או מוציאים אותה דרך דרכי השתן','מוציאים את האבן דרך חתך קטן בגב','מנקזים את השתן בדחיפות, ונותנים אנטיביוטיקה'];
+let L,PT,o;const at=t=>{const p=PT.getPointAtLength(PT.getTotalLength()*Math.max(0,Math.min(1,t)));return[p.x,p.y];};
+const C=[['אבן של 4 מ"מ קרוב לשלפוחית. הכאב נשלט, ואין חום. מה עושים?',{t:.93,r:15},0,'אבן קטנה וקרובה לשלפוחית יוצאת לרוב לבד. שותים, משככים את הכאב, ועוקבים.','האבן קטנה וקרובה ליציאה, ואין חום. האם צריך להתערב?'],
+['אבן של 8 מ"מ למעלה בשופכן. הכאב חוזר כבר שבועיים. מה עושים?',{t:.2,r:24},1,'אבן בגודל כזה לרוב לא יוצאת לבד. גלי הלם מבחוץ, או מכשיר דק שנכנס דרך השופכה, מפרקים אותה לשברים קטנים.','האבן גדולה מהמעבר ותקועה כבר שבועיים, ואין חום.'],
+['אבן של 25 מ"מ ממלאת את אגן הכליה. מה עושים?',{t:-1,r:46},2,'אבן כזו גדולה מדי לריסוק מבחוץ, כי יישארו הרבה שברים. מוציאים אותה דרך חתך קטן בגב. קוראים לזה PCNL.','חשבו על הגודל. לאן ילכו כל השברים?'],
+['אבן של 6 מ"מ חוסמת את השופכן, ויש חום 39 וצמרמורת. מה עושים קודם?',{t:.3,r:20,inf:1},3,'חסימה עם זיהום היא מצב חירום. קודם מנקזים בצינורית ונותנים אנטיביוטיקה, ובאבן מטפלים אחר כך.','יש חום מעל חסימה. מה יקרה לחיידקים שכלואים בשתן?']];
+function draw(s){const [x,y]=o.t<0?[545,312]:at(o.t),dil=o.dil,X=o.x||0;
+ let v=dil>0?`<path d="${N.UR}" fill="none" stroke="${o.inf?'#c9b13f':'#eebb3c'}" stroke-width="${20+16*dil}" stroke-linecap="round" pathLength="100" stroke-dasharray="${Math.max(2,o.t*98)} 200"/><ellipse cx="545" cy="318" rx="${26+20*dil}" ry="${36+32*dil}" fill="${o.inf?'#c9b13f':'#eebb3c'}" stroke="#a8730a" stroke-width="4"/>`:'';
+ if(o.inf)v+=[[535,290],[556,325],[540,345],[500,365]].map(([a,b],i)=>`<g transform="translate(${a},${b}) rotate(${i*50})" opacity="${o.bac??1}"><rect x="-15" y="-7" width="30" height="14" rx="7" fill="#4f8f24" stroke="#24470c" stroke-width="3"/></g>`).join('');
+ if(o.tube)v+=`<path d="M555,318 C640,330 700,350 ${555+o.tube*235},${318+o.tube*70}" fill="none" stroke="#18212c" stroke-width="18" stroke-linecap="round"/><path d="M555,318 C640,330 700,350 ${555+o.tube*235},${318+o.tube*70}" fill="none" stroke="${o.dr||'#dfe7ea'}" stroke-width="9" stroke-linecap="round"/>`;
+ if(o.wave)v+=[0,1,2].map(i=>{const q=(o.wave*3+i/3)%1;return `<path d="M${780-q*210},${y-70} q-34,70 0,140" fill="none" stroke="#1463c4" stroke-width="9" opacity="${1-q*.6}"/>`;}).join('');
+ if(o.frag)v+=o.frag.map(([a,b])=>N.stone(a,b,9)).join('');else if(o.r)v+=N.stone(x+X,y+X*.3,o.r);
+ s.draw(`<svg viewBox="0 0 780 660">${N.tract(150,6,.64,[60,170,790,1180],v)}${s.T(o.t<0?90:96,o.t>.7?470:110,'גודל האבן',30)}${s.T(o.t<0?90:96,(o.t>.7?470:110)+44,o.mm+' מ"מ',40)}${o.inf?s.T(96,250,'חום',30)+s.T(96,294,o.temp.toFixed(0)+'°',44,`style="fill:${o.temp>38?'#a3170c':'#155c33'}"`):''}</svg>`);}
+const FX=[s=>new Promise(r=>s.move(2600,p=>{o.t=.93+.07*Math.min(1,p*2);o.dil=.3*(1-p);if(p>.5){const q=p*2-1;o.frag=[q<.4?[475-84*q/.4,864+70*q/.4]:[391,934+(q-.4)/.6*240]];}draw(s);},r)),
+ s=>new Promise(r=>s.move(1700,p=>{o.wave=p+.001;draw(s);},()=>{o.wave=0;s.move(2300,p=>{o.dil=.8*(1-p);o.frag=[0,1,2,3,4].map(i=>{const w=Math.min(1,p/.8),e=Math.max(0,(p-.8)/.2),q=at(.2+w*.8+(i-2)*.03*(1-w*.4));return[q[0]+(i%3-1)*9+e*(368+i*12-q[0]),q[1]+e*(945-(i%2)*14-q[1])];});draw(s);},r);})),
+ s=>new Promise(r=>s.move(1100,p=>{o.tube=p;draw(s);},()=>s.move(1800,p=>{o.x=p*235;o.r=46*(1-p*.35);o.dil=.6*(1-p);draw(s);},()=>{o.r=0;draw(s);r();}))),
+ s=>new Promise(r=>s.move(1100,p=>{o.tube=p;draw(s);},()=>s.move(2200,p=>{o.dr='#eebb3c';o.dil=1-p;o.bac=1-p*.9;o.temp=39-2*p;draw(s);},r)))];
+Sim({take:['אבן קטנה בלי סיבוכים: מחכים שתצא לבד.','אבן תקועה: מפרקים אותה או מוציאים אותה דרך דרכי השתן. אבן גדולה מאוד: מוציאים דרך חתך קטן בגב.','חום עם חסימה: קודם מנקזים.'],note:'איור להמחשה, לא בקנה מידה. הבחירה בטיפול תלויה גם במצבו של המטופל.',
+init(s){s.size(43);PT=document.createElementNS('http://www.w3.org/2000/svg','path');PT.setAttribute('d',N.UR);},
+tasks:C.map(([q,st,a,why,hint],k)=>({say:q,run(s){o={...st,mm:[4,8,25,6][k],dil:[.3,.8,.6,1][k],temp:39};draw(s);s.ask('',O,a,'הנה הטיפול בפעולה.',()=>FX[k](s).then(()=>s.done(why)),{keep:true,no:O.map(()=>hint)});}}))});
