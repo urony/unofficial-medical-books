@@ -6,6 +6,9 @@ const el=h=>{const t=document.createElement('template');t.innerHTML=h.trim();ret
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const X='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>';
 
+/* קרדיט קבוע בסרגל העליון, ליד החיפוש. בטלפון הוא יורד לשורה קטנה משלו (app.css) */
+{const b=$('.bar [data-open=find]')||$('.bar [data-open=size]');b&&b.before(el('<span class="cred">פיתח ד"ר אורי העליון</span>'));}
+
 /* גודל טקסט */
 const SZ=[16,18,20,23],fs=()=>document.documentElement.style.setProperty('--fs',SZ[S.fs??1]+'px');fs();
 
@@ -58,7 +61,7 @@ function view(b){const im=$('img',b),n=el(`<div class="full view" role="dialog" 
 /* קפיצה, מיקום ושמירה */
 function jump(h){const n=h&&document.getElementById(decodeURIComponent(h.slice(1)));if(!n)return;n.scrollIntoView();if(/^#(p\d|t\d|[a-z]?mc\d|[a-z]?op\d|[a-z]?c\d)/.test(h)){n.classList.remove('hit');void n.offsetWidth;n.classList.add('hit');}}
 if(pg==='questions'){$('.flt').after(el('<section id="again" data-s="לחזור עליהן"></section>'));const c=$('.chips');c&&c.prepend(el('<a href="#again">לחזור</a>'));}
-const BAR=60,secs=$$('main>section[data-s]'),chips=$$('.chips a');
+const BAR=($('.bar')?.offsetHeight||54)+6,secs=$$('main>section[data-s]'),chips=$$('.chips a');
 function anchor(){for(const n of $$('main p,main h2,main h3,main li,main figure')){const r=n.getBoundingClientRect();if(r.height&&r.bottom>BAR)return{n,t:r.top};}}
 let cur=null,tm;
 function spy(){let c=secs[0];for(const s of secs)if(s.offsetParent!==null&&s.getBoundingClientRect().top<BAR+90)c=s;if(innerHeight+scrollY>document.documentElement.scrollHeight-4&&secs.length)c=c;if(c&&c!==cur){cur=c;chips.forEach(a=>{const o=a.hash==='#'+c.id;a.classList.toggle('on',o);if(o){a.setAttribute('aria-current','true');const p=a.parentNode,r=a.getBoundingClientRect(),q=p.getBoundingClientRect();p.scrollBy({left:(r.left+r.width/2)-(q.left+q.width/2),behavior:'smooth'});}else a.removeAttribute('aria-current');});$$('.side .dc[open] a').forEach(a=>a.classList.toggle('on',a.hash==='#'+c.id&&a.pathname===location.pathname));}
