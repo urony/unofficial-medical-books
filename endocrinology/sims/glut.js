@@ -1,0 +1,24 @@
+/* אינסולין, קולטן ונשאי גלוקוז: תקין, סוג 1, סוג 2 */
+const M=285,X=[430,560,690],R=[110,260],NS='http://www.w3.org/2000/svg';let P=[],st,tick;
+const mk=(y)=>({x:30+Math.random()*720,y:y??(60+Math.random()*180),vx:(Math.random()-.5)*90,vy:(Math.random()-.5)*90,i:0});
+function scene(s,o){st={ins:0,sig:0,op:[0,0,0],...o};P=[...Array(24)].map(()=>mk());tick=0;
+ s.draw(E.v(`<rect width="780" height="${M}" fill="#fbd5d0"/><rect y="${M}" width="780" height="315" fill="#fdf3e3"/><path d="M0,${M-13} H780 M0,${M+13} H780" stroke="#b07a2a" stroke-width="9"/><path d="M0,${M} H780" stroke="#f3dcae" stroke-width="16"/>
+ ${s.T(730,42,'דם',34)}${s.T(690,574,'תא שריר',34)}${s.T(185,398,'קולטנים',30)}
+ <path id="sg" d="M185,425 C200,520 300,530 385,500" fill="none" stroke="#6d28d9" stroke-width="9" stroke-dasharray="16 12"/><g id="sx"></g>
+ ${R.map(x=>`<path d="M${x-34},${M-52} q0,40 34,40 q34,0 34,-40 M${x},${M-12} V${M+70}" fill="none" stroke="#3f2a7a" stroke-width="15" stroke-linecap="round"/>`).join('')}
+ <g id="in"></g><g id="d"></g><g id="g"></g>${s.T(560,574,'','28','id="dl"')}`));
+ s.$('#d').innerHTML=X.map(()=>`<g><circle r="46" fill="#dbeafe" stroke="#1e4f8a" stroke-width="4" class="v"/><path d="M-15,-32 V32 M15,-32 V32" stroke="#1e4f8a" stroke-width="15" stroke-linecap="round"/></g>`).join('');
+ const g=s.$('#g');s.stop();s.frame(dt=>step(s,g,dt));}
+function step(s,g,dt){const D=s.$$('#d>g');st.op=st.op.map((v,i)=>{const t=st.sig>[.2,.5,.8][i]?1:0;v+=E.cl((t-v)*3,-1,1)*dt;const y=E.lerp(470,M,E.cl(v));D[i].setAttribute('transform',`translate(${X[i]},${y})`);D[i].querySelector('.v').style.opacity=1-E.cl(v);return v;});
+ s.$('#in').innerHTML=st.ins?R.map(x=>`<circle cx="${x}" cy="${E.lerp(-30,M-44,st.ins)}" r="25" fill="#a855f7" stroke="#3b0764" stroke-width="5"/>`).join(''):'';
+ s.$('#sg').style.opacity=E.cl(st.sig)*(st.ins>.95?1:0);s.$('#sx').innerHTML=st.bad&&st.ins>.95?E.cross(285,518,20):'';
+ let n=P.filter(p=>!p.i).length;P.forEach(p=>{if(p.i){p.y+=95*dt;p.x+=p.vx*.2*dt;if(p.y>575)p.dead=1;return;}
+  p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.x<20||p.x>760){p.x=E.cl(p.x,20,760);p.vx*=-1;}if(p.y<64){p.y=64;p.vy=Math.abs(p.vy);}
+  const k=X.findIndex((x,i)=>st.op[i]>.93&&Math.abs(p.x-x)<34);if(k>=0&&p.y>M-75){p.x=X[k];p.y=M-20;p.i=1;n--;if(n<11){P.push(mk(64));n++;}}else if(p.y>M-32){p.y=M-32;p.vy=-Math.abs(p.vy);}});
+ P=P.filter(p=>!p.dead);while(g.children.length<P.length)E.el('circle',{r:12,fill:'#f5b301',stroke:'#6b4a06','stroke-width':4},g);while(g.children.length>P.length)g.lastChild.remove();P.forEach((p,i)=>{g.children[i].setAttribute('cx',p.x);g.children[i].setAttribute('cy',p.y);});
+ tick-=dt;if(tick<0){tick=.4;const G=Math.round(n*8.3);s.meters([{name:'גלוקוז בדם',v:G,max:220,mark:100,text:G>140?'גבוה':G>105?'יורד':'תקין',color:G>140?'#c2410c':'#1f7a45'},{name:'אינסולין',v:st.ins*(st.much||60),max:100,text:!st.ins?'אין':st.much?'הרבה':'יש',color:'#7c3aed'}]);}}
+const bind=(s,sig,end)=>s.move(1300,p=>{st.ins=p;},()=>{st.sig=sig;s.wait(3600,end);});
+Sim({take:['אינסולין לא נכנס לתא ולא נושא את הגלוקוז. הוא נקשר לקולטן, ונשאי הגלוקוז (GLUT4) עולים אל הקרום.','בסוכרת סוג 1 אין אינסולין, ולכן האות לא מתחיל. אינסולין בזריקה פותר זאת.','בסוכרת סוג 2 יש אינסולין, אבל התא מגיב לו חלש. זו תנגודת לאינסולין.'],note:'מודל להמחשה. התאים גדולים בהרבה מהמולקולות.',init(s){s.size(44);},
+tasks:[{say:'אחרי ארוחה יש בדם הרבה גלוקוז, בצהוב. שלחו אינסולין, ועקבו אחרי הדלתות הכחולות.',run(s){scene(s);s.react('info','הדלתות הן נשאי גלוקוז. עכשיו הן בתוך התא, והגלוקוז לא יכול להיכנס.');s.foot('שולחים אינסולין',b=>{b.disabled=true;s.react('info','האינסולין נקשר לקולטן, ואות עובר בתוך התא.');bind(s,1,()=>{s.clear();s.ask('מה הכניס את הגלוקוז לתא?',['האינסולין נשא אותו פנימה','הנשאים שעלו אל הקרום','הקולטן של האינסולין'],1,'האינסולין נשאר בחוץ. הוא רק נתן את האות, והנשאים עלו אל הקרום והעבירו את הגלוקוז.',()=>s.done(),{no:{0:'הסתכלו על העיגולים הסגולים. האם הם נכנסו לתא?',2:'הגלוקוז נכנס במקום אחר. איפה?'}});});});}},
+ {say:'לאדם הזה אין אינסולין, כמו בסוכרת סוג 1. מה יפתח את הדלתות?',run(s){scene(s);s.ask('',['עוד סוכר במזון','אינסולין בזריקה','לחכות, עד שיצטבר די סוכר בדם'],1,'האינסולין מהזריקה מחליף את מה שהלבלב לא מייצר.',()=>bind(s,1,()=>s.done('הקולטן והנשאים תקינים כל הזמן. חסר היה רק האינסולין.')),{no:{0:'כבר יש הרבה סוכר בדם. מה חסר כדי שהוא ייכנס?',2:'הסוכר ימשיך להצטבר. בלי אות הדלתות נשארות בפנים.'}});}},
+ {say:'כאן יש הרבה אינסולין, והוא נקשר לקולטן. ובכל זאת רק דלת אחת עלתה. איפה התקלה?',run(s){scene(s,{ins:1,sig:.3,bad:1,much:95});s.ask('',['אין אינסולין','אין גלוקוז בדם','האות בתוך התא חלש'],2,'זו תנגודת לאינסולין, כמו בסוכרת סוג 2. עכשיו נסו לשפר את המצב.',()=>s.wait(500,()=>{s.ctl.innerHTML='';s.toggle('פעילות גופנית קבועה',false,v=>{st.sig=v?.9:.3;st.bad=!v;if(v)s.done('השריר נעשה רגיש יותר לאינסולין, האות מתחזק, ועוד דלתות עולות אל הקרום.');});}),{no:{0:'הסתכלו על הקולטנים. האינסולין כבר שם.',1:'הדם מלא בגלוקוז. מה מונע ממנו להיכנס?'}});}}]});
