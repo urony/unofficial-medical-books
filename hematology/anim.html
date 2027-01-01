@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>הנפשה</title><link rel="icon" href="art/happy.webp"><link rel="stylesheet" href="app.css"><link rel="stylesheet" href="extras.css"></head>
+<body class="animpage"><main><h1 id="t"></h1><figure><img id="im" alt=""></figure><p id="cap" aria-live="polite"></p><div class="nav"><button id="prev">→ הקודם</button><span id="n"></span><button id="next" class="go">הבא ←</button></div></main>
+<script src="anim-data.js"></script><script>
+const k=location.hash.slice(1),key=window.ANIM[k]?k:Object.keys(window.ANIM)[0],A=window.ANIM[key];let i=0;
+const $=id=>document.getElementById(id);
+function draw(){$('im').src=`anim/${key}${i+1}.svg`;$('im').alt=A.s[i];$('cap').textContent=A.s[i];$('n').textContent=`שלב ${i+1} מתוך ${A.s.length}`;$('prev').disabled=!i;$('next').textContent=i===A.s.length-1?'מההתחלה ↺':'הבא ←';}
+$('t').textContent=A.t;$('prev').onclick=()=>{i--;draw();};$('next').onclick=()=>{i=i===A.s.length-1?0:i+1;draw();};
+addEventListener('keydown',e=>{if(e.key==='Escape')parent.postMessage('close-lab','*');});
+draw();
+</script></body></html>
